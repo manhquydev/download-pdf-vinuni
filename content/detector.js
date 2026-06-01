@@ -42,7 +42,7 @@
         url,
         filename,
         frameUrl: location.href,
-      });
+      }).catch(err => console.warn('[LW-DL] sendMessage failed:', err.message));
     });
   }
 
