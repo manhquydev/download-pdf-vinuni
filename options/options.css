@@ -1,0 +1,67 @@
+* { box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 14px;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 24px 20px;
+  color: #333;
+}
+
+h1 { font-size: 20px; margin-bottom: 20px; color: #1a73e8; }
+h2 { font-size: 15px; margin: 20px 0 8px; }
+p.hint { color: #666; font-size: 13px; margin-bottom: 12px; }
+code { background: #f5f5f5; padding: 1px 5px; border-radius: 3px; }
+
+section { margin-bottom: 20px; }
+
+#add-form { display: flex; gap: 8px; margin-bottom: 6px; }
+
+#domain-input {
+  flex: 1;
+  padding: 7px 10px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 13px;
+}
+#domain-input:focus { outline: none; border-color: #1a73e8; }
+
+button {
+  padding: 7px 14px;
+  border: none;
+  border-radius: 4px;
+  background: #1a73e8;
+  color: #fff;
+  cursor: pointer;
+  font-size: 13px;
+}
+button:hover { background: #1557b0; }
+
+.btn-danger { background: #ea4335; }
+.btn-danger:hover { background: #c5221f; }
+
+#domain-list { list-style: none; padding: 0; margin: 10px 0 0; }
+
+#domain-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border-radius: 4px;
+  background: #f8f9fa;
+  margin-bottom: 6px;
+}
+
+#domain-list li .domain-text { font-family: monospace; font-size: 13px; }
+
+#domain-list li .remove-btn {
+  background: none;
+  color: #ea4335;
+  padding: 2px 6px;
+  font-size: 14px;
+}
+#domain-list li .remove-btn:hover { background: #fce8e6; }
+
+.error { color: #ea4335; font-size: 12px; margin-bottom: 8px; }
+.status { font-size: 12px; color: #34a853; margin-top: 16px; min-height: 18px; }
