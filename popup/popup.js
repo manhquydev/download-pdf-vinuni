@@ -18,36 +18,71 @@ function escapeHtml(str) {
     .replace(/'/g, '&#39;');
 }
 
+function createFileItem(pdf) {
+  const timer = formatTime(pdf.secondsLeft);
+  // safeType is always "pdf" or "pptx" — hardcoded ternary, never user-controlled
+  const safeType = pdf.fileType === 'pptx' ? 'pptx' : 'pdf';
+
+  const item = document.createElement('div');
+  item.className = 'pdf-item';
+  item.dataset.key = pdf.storageKey;
+
+  const info = document.createElement('div');
+  info.className = 'pdf-info';
+
+  const filenameRow = document.createElement('div');
+  filenameRow.className = 'pdf-filename';
+  filenameRow.title = pdf.filename;
+
+  const badge = document.createElement('span');
+  badge.className = `type-badge type-${safeType}`;
+  badge.textContent = safeType.toUpperCase();
+
+  const filenameText = document.createTextNode(pdf.filename);
+
+  filenameRow.appendChild(badge);
+  filenameRow.appendChild(filenameText);
+
+  const timerEl = document.createElement('div');
+  timerEl.className = `pdf-timer ${timer.cls}`;
+  timerEl.textContent = timer.text;
+
+  const msgEl = document.createElement('div');
+  msgEl.className = 'pdf-msg';
+
+  info.appendChild(filenameRow);
+  info.appendChild(timerEl);
+  info.appendChild(msgEl);
+
+  const btn = document.createElement('button');
+  btn.className = 'btn-download';
+  btn.dataset.key = pdf.storageKey;
+  btn.disabled = pdf.isExpired;
+  btn.textContent = pdf.isExpired ? 'Expired' : 'Download';
+  btn.addEventListener('click', () => handleDownloadClick(btn));
+
+  item.appendChild(info);
+  item.appendChild(btn);
+  return item;
+}
+
 function renderPdfList(pdfs) {
   const container = document.getElementById('pdf-list');
   const footer = document.getElementById('footer');
 
+  container.textContent = '';
+
   if (!pdfs || pdfs.length === 0) {
-    container.innerHTML = '<div class="empty-state">No PDFs detected.<br>Open a PDF unit in LearnWorlds.</div>';
-    footer.textContent = 'Open a PDF unit to detect files.';
+    const empty = document.createElement('div');
+    empty.className = 'empty-state';
+    empty.textContent = 'No files detected. Open a PDF or PPTX unit in LearnWorlds.';
+    container.appendChild(empty);
+    footer.textContent = 'Open a lesson unit to detect files.';
     return;
   }
 
-  footer.textContent = `${pdfs.length} PDF${pdfs.length !== 1 ? 's' : ''} detected`;
-
-  container.innerHTML = pdfs.map(pdf => {
-    const timer = formatTime(pdf.secondsLeft);
-    return `
-      <div class="pdf-item" data-key="${escapeHtml(pdf.storageKey)}">
-        <div class="pdf-info">
-          <div class="pdf-filename" title="${escapeHtml(pdf.filename)}">${escapeHtml(pdf.filename)}</div>
-          <div class="pdf-timer ${timer.cls}">${timer.text}</div>
-          <div class="pdf-msg"></div>
-        </div>
-        <button class="btn-download" data-key="${escapeHtml(pdf.storageKey)}" ${pdf.isExpired ? 'disabled' : ''}>
-          ${pdf.isExpired ? 'Expired' : 'Download'}
-        </button>
-      </div>`;
-  }).join('');
-
-  container.querySelectorAll('.btn-download').forEach(btn => {
-    btn.addEventListener('click', () => handleDownloadClick(btn));
-  });
+  footer.textContent = `${pdfs.length} file${pdfs.length !== 1 ? 's' : ''} detected`;
+  pdfs.forEach(pdf => container.appendChild(createFileItem(pdf)));
 }
 
 function updateCountdowns() {
@@ -80,7 +115,8 @@ async function handleDownloadClick(btn) {
   btn.textContent = 'Downloading…';
   btn.classList.add('downloading');
 
-  const result = await chrome.runtime.sendMessage({ action: 'downloadPdf', storageKey });
+  const result = await chrome.runtime.sendMessage({ action: 'downloadPdf', storageKey })
+    .catch(() => null);
 
   btn.classList.remove('downloading');
 
@@ -97,9 +133,9 @@ async function handleDownloadClick(btn) {
 }
 
 async function init() {
-  await chrome.runtime.sendMessage({ action: 'cleanupExpired' });
+  await chrome.runtime.sendMessage({ action: 'cleanupExpired' }).catch(() => null);
 
-  const response = await chrome.runtime.sendMessage({ action: 'getPdfList' });
+  const response = await chrome.runtime.sendMessage({ action: 'getPdfList' }).catch(() => null);
   currentPdfs = (response && response.pdfs) ? response.pdfs : [];
   renderPdfList(currentPdfs);
 

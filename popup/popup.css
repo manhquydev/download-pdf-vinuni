@@ -75,3 +75,16 @@ footer {
 }
 
 .empty-state { padding: 20px 12px; text-align: center; color: #888; }
+
+.type-badge {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 3px;
+  margin-right: 6px;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.type-pdf  { background: #ea4335; color: #fff; }
+.type-pptx { background: #d24726; color: #fff; }
