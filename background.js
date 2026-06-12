@@ -75,6 +75,7 @@ async function handleFileDetected(message, sender, fileType) {
 
   const expiresAt = fileType === 'pdf' ? parsePdfExpiry(url) : parseSasExpiry(url);
   const tabId = sender.tab?.id;
+  if (tabId == null) return; // reject messages not tied to a real tab
   // Key by tabId only — re-opening the same file overwrites instead of accumulating
   const key = `${fileType}_${tabId}`;
   const entry = { url, filename, expiresAt, tabId, detectedAt: Date.now(), fileType };

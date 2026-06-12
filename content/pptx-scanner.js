@@ -4,7 +4,21 @@
 // Detects Microsoft Office Online Viewer URL and extracts Azure Blob SAS URL for PPTX
 
 (function () {
+  const DEFAULT_DOMAINS = ['learnworlds.com', 'vinuni.edu.vn'];
   let reported = false;
+
+  function matchesDomain(hostname, pattern) {
+    if (pattern.startsWith('*.')) {
+      const base = pattern.slice(2);
+      return hostname === base || hostname.endsWith('.' + base);
+    }
+    return hostname === pattern || hostname.endsWith('.' + pattern);
+  }
+
+  async function isAllowedDomain(hostname) {
+    const result = await chrome.storage.sync.get({ allowedDomains: DEFAULT_DOMAINS });
+    return result.allowedDomains.some(p => matchesDomain(hostname, p));
+  }
 
   function extractSasUrl(officeViewerUrl) {
     try {
@@ -79,7 +93,14 @@
     observer.observe(document.body, { subtree: true, childList: true, characterData: true });
   }
 
-  if (!scanForPptx()) {
-    setupObserver();
+  async function init() {
+    if (!location.hostname) return;
+    const allowed = await isAllowedDomain(location.hostname);
+    if (!allowed) return;
+    if (!scanForPptx()) {
+      setupObserver();
+    }
   }
+
+  init();
 })();
